@@ -36,7 +36,7 @@ SVG and its prompt, 0 when the SVG fails a gate. One H200, Inkling-2-Mini, tempe
 ## How to reproduce
 
 ```bash
-python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/ours-s0
+python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/lora-s0
 ```
 
 One GPU with ~70 GB free, measured on H200: about 100 minutes per seed, most of it generation. Drop `--adapter ...` to score the base; seeds 0, 1, 2.

@@ -55,7 +55,7 @@ base_commit: "b9da225f323f6deb8153d9db6b7fc401abca8b73"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/ours-s0"       # ONE command that reproduces your result
+  command: "python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/lora-s0"       # ONE command that reproduces your result
   config: "examples/inkling_paints/inkling2-mini-paints-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -110,7 +110,7 @@ finetune:
   dataset: "https://huggingface.co/datasets/bunee/inkling-paints-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "examples/inkling_paints/data_code/build_train_set.py"      # path of the code that generated it
   generated_with: ["modal: thinkingmachines/Inkling-2-Mini"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/ours-s0"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/lora-s0"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "examples/inkling_paints/data/eval.jsonl"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup

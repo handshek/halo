@@ -29,9 +29,9 @@ seed, most of it generation):
 ```bash
 # base
 python examples/inkling_paints/eval_paints.py --seed 0 --out /tmp/inkling-paints-eval/base-s0
-# ours
+# with the adapter
 python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 \
-  --out /tmp/inkling-paints-eval/ours-s0
+  --out /tmp/inkling-paints-eval/lora-s0
 ```
 
 Seeds 0, 1 and 2. `summary.json` in `--out` holds `score_mean` and `pass_rate`; `results.jsonl` holds every reply.
@@ -64,4 +64,4 @@ commit in `data_code/SOURCES.md`) plus templated fills for training. `data/eval.
 | `paintkit/` | SVG renderer, watercolor brush filters, gates, scorers, best-of-N picker |
 | `data/` | eval, gallery and train prompts |
 | `data_code/` | prompt building and training-set building |
-| `modal/` | how we ran sampling, training and eval on Modal (one H200) |
+| `modal/` | the Modal apps that ran sampling, training and eval (one H200) |

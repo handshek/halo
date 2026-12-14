@@ -8,7 +8,7 @@ One judge run = one model, one seed:
     python examples/inkling_paints/eval_paints.py --model thinkingmachines/Inkling-2-Mini --seed 0 \
         --out /tmp/inkling-paints-eval/base-s0
     python examples/inkling_paints/eval_paints.py --model thinkingmachines/Inkling-2-Mini \
-        --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/ours-s0
+        --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/lora-s0
 
 Design notes (evidence in research/halo-eval.md):
 - HF transformers `generate` inside the training image. No vLLM: it is a separate container the judges' one command

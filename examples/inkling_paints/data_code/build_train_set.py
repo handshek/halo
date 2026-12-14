@@ -9,7 +9,7 @@ Pipeline that produced the published dataset (500 rows):
    -> 16 samples per prompt.
 2. Gate and score. paintkit/pick_samples.py renders every sample, drops the ones that fail the eval's gates
    (no SVG, too long, parse error, blank, flat, disallowed elements) and scores the rest with the SELECTION scorer
-   (LAION CLIP ViT-L/14, a different model from the eval's SigLIP 2, so we do not train to the test):
+   (LAION CLIP ViT-L/14, a different model from the eval's SigLIP 2, so training never targets the test scorer):
        python -m paintkit.pick_samples samples.jsonl --out /dev/null --scored scored.jsonl --max-chars 6000
 3. Pick (this file). Per prompt, keep finished samples (finish == "stop") of at most 6,000 characters, rank them by
    selection score + 0.5 per distinct watercolor brush (up to 3), keep the best one, shuffle with seed 7.
