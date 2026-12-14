@@ -3,6 +3,10 @@
 LoRA SFT of `thinkingmachines/Inkling-2-Mini` with Halo, on one GPU, so it paints clearer watercolor-style SVG
 pictures from a short text prompt. Submission for the White Circle Halo Competition, track `ft-inkling`.
 
+The look: soft watercolor on cream, grainy paper, with see-through washes, a few colors and one clear subject.
+Inspired by Surya's ([@kickingkeys](https://x.com/kickingkeys)) code paintings. The model writes the shapes and
+colors; six SVG brush filters in `paintkit/kit.py` (`swatch`, `wet`, `bleed`, `grain`, `dry`, `paper`) add the texture.
+
 - Adapter: https://huggingface.co/bunee/inkling-paints-lora
 - Training data (500 rows): https://huggingface.co/datasets/bunee/inkling-paints-data
 - Writeup: https://huggingface.co/spaces/bunee/inkling-paints
