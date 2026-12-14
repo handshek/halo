@@ -1,0 +1,65 @@
+# Inkling Paints: LoRA SFT of Inkling-2-Mini on one GPU, to paint watercolor-style SVGs.
+#
+# Derived from examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml. Model, pad token, MoE, LoRA, chat-template marker
+# and gradient checkpointing settings are copied unchanged. This file holds the exact values of the submitted run
+# (paints-C, 500 rows, 63 optimizer steps, ~25 min on one H200). What changed from the example, and why:
+#
+#   dataset                 our 500 rows (bunee/inkling-paints-data, split train). Each row is {"messages": [user,
+#                           assistant]}: the user turn is paintkit/prompt.py's instruction filled with one picture
+#                           prompt, the assistant turn one SVG of at most 6,000 characters.
+#   reasoning_effort_field  every row carries "reasoning_effort": "none". The eval renders the chat template with
+#                           reasoning_effort="none" and opens the answer itself, so training must render the same way.
+#   test_size               0.03: ~15 rows for eval loss. Eval pictures are scored separately on held-out prompts.
+#   grad accumulation       8, epochs 3, warmup 10: a small set, ~21 steps per epoch.
+#   save/eval               every 20 steps; eval_on_start gives the base model's eval loss as step 0.
+#   report_to               none.
+#
+# Launch (inside the Halo image, from /workspace):
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/sft.py examples/inkling_paints/inkling2-mini-paints-lora.yaml \
+#     --report_to=none --output_dir=<dir>
+
+# --- Model (unchanged from the example) ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad (nor eos) token, and packed rows still pad the tail
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (unchanged: default r=16, alpha 32, on the text tower's attention) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset ---
+dataset:
+- bunee/inkling-paints-data@train
+conversation_field: messages
+reasoning_effort_field: reasoning_effort  # see header
+assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it
+test_size: 0.03
+dataset_num_proc: 8
+
+# --- Sequence (packed rows, each document kept apart by inkling2_relative_flex and the convolution patches) ---
+packing: true
+max_length: 8192  # rows are short (SVG <= 6,000 chars); never truncate a painting
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+num_train_epochs: 3.0
+
+# --- Checkpointing & eval ---
+output_dir: checkpoints/inkling2-mini-paints-lora
+save_strategy: steps
+save_steps: 20
+save_total_limit: 8
+eval_strategy: steps
+eval_steps: 20
+eval_on_start: true
+logging_steps: 1
+report_to: none

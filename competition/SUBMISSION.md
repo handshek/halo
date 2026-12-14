@@ -7,36 +7,49 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-inkling
 - Model: thinkingmachines/Inkling-2-Mini
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Best-use tracks: modal, nebius
+- Team lead: @handshek
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+`examples/inkling_paints/` adds a recipe that teaches Inkling-2-Mini to paint watercolor-style SVG pictures from a
+short prompt, with its own eval. The base model painted each training prompt 16 times; a separate picking scorer
+(LAION CLIP ViT-L/14, not the eval scorer) kept its best finished SVG for 500 prompts, and Halo trained a LoRA on
+those rows on one H200 (63 steps, about 25 minutes, `inkling2-mini-paints-lora.yaml`). The trained model shows the
+subject more clearly and almost never runs out of length. Two earlier runs on teacher paintings from Kimi K3.1 Pro
+(Nebius Token Factory) scored below the base: paintings far from the student's own style made it loop on one brush
+until the token limit, so the submitted run uses only the base model's own best work.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Paint score (0-100): mean over 150 held-out PartiPrompts of 100 x SigLIP 2 so400m cosine between the rendered
+SVG and its prompt, 0 when the SVG fails a gate. One H200, Inkling-2-Mini, temperature 0.7, top_p 0.95, up to
+7,168 new tokens, thinking off, 3 seeds per side.
+
+- Mean of 3 seeds: 12.80 -> 13.23
+- Seed 0: 12.96 -> 13.25
+- Seed 1: 12.75 -> 12.96
+- Seed 2: 12.67 -> 13.48
+- Render pass rate, mean of 3 seeds: 92.0% -> 96.2%
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python examples/inkling_paints/eval_paints.py --adapter bunee/inkling-paints-lora --seed 0 --out /tmp/inkling-paints-eval/ours-s0
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU with ~70 GB free, measured on H200: about 100 minutes per seed, most of it generation. Drop `--adapter ...` to score the base; seeds 0, 1, 2.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+A modest gain (+0.43 points): clearer subjects and fewer failed renders, not a new painting skill. SVG caps
+texture at about 20-50 shapes under 12,000 characters, so pictures read as soft shapes rather than brushwork.
+SigLIP 2 rewards prompt match, not beauty, and some prompts got worse. One training seed, one picking rule, no RL.
 
 ## Acknowledgment
 
